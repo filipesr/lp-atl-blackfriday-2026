@@ -12,7 +12,14 @@ Uma página de campanha para levar o público das redes sociais para as lojas f�
 
 O layout segue o mockup da agência: uma arte para desktop e outra para mobile, trocadas por `<picture>` abaixo de 1024px. As ofertas aparecem numa grade de cinco no desktop e num carrossel com scroll-snap no mobile.
 
-## Um deploy, dois países
+## Funcionalidades
+
+- Hero, categorias, ofertas (grade de cinco no desktop, carrossel com scroll-snap no mobile), faixa de benefícios (só desktop) e banner final
+- Arte separada para desktop e mobile em cada bloco, trocada por `<picture>` abaixo de 1024px
+- Aviso de "compra só na loja física" aberto por qualquer clique na página, com texto por país
+- Links do logo e das redes sociais (Instagram, Facebook, TikTok) que navegam de verdade
+
+### Um deploy, dois países
 
 O mesmo deploy atende os dois domínios. `app/site.ts` decide pelo hostname: terminou em `.br`, é o site do Brasil; qualquer outro (inclusive `localhost`) é o do Paraguai.
 
@@ -25,7 +32,7 @@ Para testar o outro país localmente, use `?site=br` ou `?site=py` na URL.
 
 O servidor renderiza sempre a versão PY; o link do logo é corrigido na hidratação com `useSyncExternalStore`, e o aviso só lê o domínio quando é aberto, no cliente. Assim o HTML do servidor e o do navegador nunca divergem.
 
-## Detalhes
+### Detalhes
 
 - **Captura do clique:** o aviso escuta `click` na fase de captura do `document`. Links que precisam navegar de verdade (logo e redes sociais) levam `data-no-modal` e passam direto.
 - **Imagens:** tudo em WebP servido pelo `next/image`; o hero é carregado com `fetchPriority="high"`.
@@ -42,13 +49,33 @@ O servidor renderiza sempre a versão PY; o link do logo é corrigido na hidrata
 
 Sem banco, sem API e sem variáveis de ambiente.
 
+## Estrutura do projeto
+
+```
+app/
+  page.tsx             # página inteira e o array `offers`
+  offers-carousel.tsx  # carrossel mobile
+  store-modal.tsx      # aviso de compra na loja, textos por país
+  store-link.tsx       # link do logo que segue o domínio
+  site.ts              # detecção de país pelo hostname
+public/images/         # artes desktop e mobile (WebP)
+public/products/       # fotos dos produtos
+docs/                  # mockups da agência (LANDING.zip, LANDING-mobile.zip)
+```
+
 ## Rodando localmente
+
+Pré-requisitos: Node.js e npm (o repo usa `package-lock.json`).
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Trocando as ofertas
+### Trocando as ofertas
 
 Os produtos ficam no array `offers`, no topo de `app/page.tsx`, e as fotos em `public/products/`. Os textos do aviso de cada país estão em `app/store-modal.tsx`.
+
+## Documentação
+
+Os mockups originais da agência estão em [docs/LANDING.zip](docs/LANDING.zip) (desktop) e [docs/LANDING-mobile.zip](docs/LANDING-mobile.zip).
