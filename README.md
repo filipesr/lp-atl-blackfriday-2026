@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Black Friday Atlantico 2026
 
-## Getting Started
+Landing page da Black Friday 2026 da AtlanticoShop (19 a 21 de novembro): hero, categorias, carrossel de ofertas e um aviso de compra só na loja física, com texto diferente para o Paraguai e para o Brasil.
 
-First, run the development server:
+**Demo:** https://lp-atl-blackfriday-2026.vercel.app
+
+![Screenshot — Black Friday Atlantico 2026](screenshot.png)
+
+## O que é
+
+Uma página de campanha para levar o público das redes sociais para as lojas físicas durante a Black Friday. As ofertas valem só no balcão: nesses dias o site da loja não aceita pedidos online. Por isso, qualquer clique na página (num produto, num botão "Comprar ahora", no banner) abre um aviso explicando isso, em vez de mandar a pessoa para um carrinho que não vai funcionar.
+
+O layout segue o mockup da agência: uma arte para desktop e outra para mobile, trocadas por `<picture>` abaixo de 1024px. As ofertas aparecem numa grade de cinco no desktop e num carrossel com scroll-snap no mobile.
+
+## Um deploy, dois países
+
+O mesmo deploy atende os dois domínios. `app/site.ts` decide pelo hostname: terminou em `.br`, é o site do Brasil; qualquer outro (inclusive `localhost`) é o do Paraguai.
+
+| | Paraguai | Brasil |
+| --- | --- | --- |
+| Aviso | *Precios sin IVA* — oferta só na loja física | Preços só na loja; sem envio para o Brasil |
+| Link do logo | atlanticoshop.com.py | atlanticoshop.com.br |
+
+Para testar o outro país localmente, use `?site=br` ou `?site=py` na URL.
+
+O servidor renderiza sempre a versão PY; o link do logo é corrigido na hidratação com `useSyncExternalStore`, e o aviso só lê o domínio quando é aberto, no cliente. Assim o HTML do servidor e o do navegador nunca divergem.
+
+## Detalhes
+
+- **Captura do clique:** o aviso escuta `click` na fase de captura do `document`. Links que precisam navegar de verdade (logo e redes sociais) levam `data-no-modal` e passam direto.
+- **Imagens:** tudo em WebP servido pelo `next/image`; o hero é carregado com `fetchPriority="high"`.
+- **Incorporação:** `docs/iframe-blackfriday.html` é a página que publica a landing dentro de `blackfriday-2026.atlanticoshop.com.py` via iframe em tela cheia.
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Framework | Next.js 16 (App Router) |
+| UI | React 19 |
+| Estilo | Tailwind CSS 4 |
+| Fontes | Barlow e Barlow Condensed (`next/font`) |
+| Deploy | Vercel |
+
+Sem banco, sem API e sem variáveis de ambiente.
+
+## Rodando localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Trocando as ofertas
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Os produtos ficam no array `offers`, no topo de `app/page.tsx`, e as fotos em `public/products/`. Os textos do aviso de cada país estão em `app/store-modal.tsx`.
