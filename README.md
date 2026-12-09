@@ -29,7 +29,6 @@ O servidor renderiza sempre a versão PY; o link do logo é corrigido na hidrata
 
 - **Captura do clique:** o aviso escuta `click` na fase de captura do `document`. Links que precisam navegar de verdade (logo e redes sociais) levam `data-no-modal` e passam direto.
 - **Imagens:** tudo em WebP servido pelo `next/image`; o hero é carregado com `fetchPriority="high"`.
-- **Incorporação:** `docs/iframe-blackfriday.html` é a página que publica a landing dentro de `blackfriday-2026.atlanticoshop.com.py` via iframe em tela cheia.
 
 ## Stack
 
